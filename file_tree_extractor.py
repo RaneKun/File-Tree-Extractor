@@ -112,7 +112,7 @@ def generate_tree(directory_path, prefix="", is_last=True, max_items=10, depth=0
     Each directory shows at most 'max_items' entries; if there are more,
     an ellipsis line is added.
     """
-    debug_print(f"Generating tree for: {directory_path} at depth {depth}")
+    debug_print(f"Generating tree for: {directory_path} at depth {depth} (max_items={max_items})")
     lines = []
     
     try:
@@ -178,21 +178,12 @@ def generate_tree(directory_path, prefix="", is_last=True, max_items=10, depth=0
                 new_prefix = prefix + "    "
             else:
                 new_prefix = prefix + "│   "
-            # Recursively build the subtree
+            # Recursively build the subtree (pass same max_items)
             subtree = generate_tree(full_path, new_prefix, is_last_item, max_items, depth+1)
             lines.extend(subtree)
     
     # If truncated, add the ellipsis line
     if truncated:
-        # The ellipsis should appear after the last displayed item
-        # The connector for the ellipsis should be '└── ' if the last displayed item is the last overall,
-        # but we have truncated, so we know there are more items.
-        # We'll use '└── ...' to indicate continuation.
-        # However, we need to consider that the last displayed item may not be the last overall.
-        # But we have the connector style: we want the ellipsis to appear as if it's the last item.
-        # So we use '└── ...' (with proper indentation).
-        # But careful: the last displayed item might not be the last in the list; we used is_last_item for the last displayed.
-        # For ellipsis, we'll use the same prefix and a '└── ' connector.
         lines.append(f"{prefix}└── ...")
     
     return lines
@@ -274,18 +265,50 @@ def main():
     print("🌳 Generating directory tree...")
     print("="*80)
     
-    # The root line: just the directory name with a trailing slash
+    # Root line: just the directory name with a trailing slash
     root_name = os.path.basename(target_directory) + "/"
     tree_lines = [root_name]
     
-    # Get the first level children
-    # We'll call generate_tree with prefix="" and is_last=True for the root's children.
-    # But we need to handle the root specially: we want its children to be indented under it.
-    # We'll generate children with prefix="", and the root line is separate.
-    # However, our generate_tree function expects a prefix for the children lines.
-    # So we'll call it with prefix="", and the first level will have connectors.
-    children_lines = generate_tree(target_directory, prefix="", is_last=True, max_items=10, depth=0)
-    tree_lines.extend(children_lines)
+    # --- Handle root directory manually (no limit) ---
+    try:
+        all_root_items = os.listdir(target_directory)
+        debug_print(f"Root has {len(all_root_items)} items (will show all)")
+    except Exception as e:
+        debug_print(f"Error listing root: {e}", "ERROR")
+        tree_lines.append(f"└── [Error: {e}]")
+        # Still try to save what we have
+    else:
+        # Separate dirs and files
+        dirs = []
+        files = []
+        for item in all_root_items:
+            full_path = os.path.join(target_directory, item)
+            try:
+                if os.path.isdir(full_path):
+                    dirs.append(item)
+                else:
+                    files.append(item)
+            except Exception:
+                files.append(item)
+        dirs.sort(key=str.lower)
+        files.sort(key=str.lower)
+        combined = dirs + files
+        
+        # Iterate over all root items
+        for idx, item in enumerate(combined):
+            is_last_item = (idx == len(combined) - 1)
+            connector = "└── " if is_last_item else "├── "
+            full_path = os.path.join(target_directory, item)
+            is_dir = os.path.isdir(full_path)
+            display_name = item + ("/" if is_dir else "")
+            line = connector + display_name
+            tree_lines.append(line)
+            
+            if is_dir:
+                # For subdirectories, recursively generate tree with limit 10
+                new_prefix = "    " if is_last_item else "│   "
+                subtree = generate_tree(full_path, prefix=new_prefix, is_last=is_last_item, max_items=10, depth=1)
+                tree_lines.extend(subtree)
     
     # Display preview
     print("\n📋 Tree preview (first 20 lines):")
