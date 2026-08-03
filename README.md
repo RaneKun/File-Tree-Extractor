@@ -12,7 +12,7 @@ Also check out - 📁[File Name Extractor](https://github.com/RaneKun/file-name-
 
 - **Visual Tree Output** — Generates a beautifully formatted directory tree with connectors (`├──`, `└──`, `│`)
 - **Smart Sorting** — Directories are listed first, then files (alphabetically, case-insensitive)
-- **Ellipsis for Large Directories** — Limits display to **10 items** per folder with `...` to indicate more contents
+- **Intelligent Truncation** — The root folder shows all items (no limit); every subfolder is limited to 10 items with `...` to indicate more contents
 - **Interactive Directory Selection** — Choose any folder via user input or scan the script's directory
 - **Auto‑Numbered Output** — Saves to `tree_1.txt`, `tree_2.txt`, etc. in the system temp folder — never overwrites
 - **Auto‑Open** — Automatically opens the generated file after saving
@@ -65,20 +65,223 @@ Generated on: 2025-01-15 14:32:18.451
 Total lines in tree: 247
 ================================================================================
 
-MyProject/
-├── src/
-│   ├── main.py
-│   ├── utils/
-│   │   ├── helpers.py
-│   │   ├── validators.py
+blind-image-restoration/
+├── configs/
+│   └── config.yaml
+├── data/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-310.pyc
+│   │   ├── dataset.cpython-310.pyc
+│   │   └── degrade.cpython-310.pyc
+│   ├── __init__.py
+│   ├── dataset.py
+│   ├── degrade.py
+│   └── preprocess.py
+├── evaluation/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-310.pyc
+│   │   ├── embed_analysis.cpython-310.pyc
+│   │   ├── metrics.cpython-310.pyc
+│   │   └── ood_tests.cpython-310.pyc
+│   ├── __init__.py
+│   ├── embed_analysis.py
+│   ├── infer.py
+│   ├── metrics.py
+│   └── ood_tests.py
+├── logs/
+│   ├── benchmark_results.csv
+│   ├── benchmark_summary.csv
+│   ├── eval_training_20260620_195512.log
+│   ├── metrics.csv
+│   ├── metrics_eval.csv
+│   ├── metrics_eval_summary.csv
+│   └── train_training_20260608_074856.log
+├── models/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-310.pyc
+│   │   ├── encoder.cpython-310.pyc
+│   │   ├── losses.cpython-310.pyc
+│   │   └── unet.cpython-310.pyc
+│   ├── benchmark/
+│   │   ├── __pycache__/
+│   │   │   ├── hinet_arch.cpython-310.pyc
+│   │   │   ├── network_swinir.cpython-310.pyc
+│   │   │   └── restormer_arch.cpython-310.pyc
+│   │   ├── pretrained_weights/
+│   │   │   ├── 005_colorDN_DFWB_s128w8_SwinIR-M_noise15.pth
+│   │   │   ├── 006_colorCAR_DFWB_s126w7_SwinIR-M_jpeg40.pth
+│   │   │   ├── gaussian_color_denoising_blind.pth
+│   │   │   └── HINet-SIDD-1x.pth
+│   │   ├── hinet_arch.py
+│   │   ├── network_swinir.py
+│   │   └── restormer_arch.py
+│   ├── __init__.py
+│   ├── encoder.py
+│   ├── losses.py
+│   └── unet.py
+├── results/
+│   ├── checkpoints/
+│   │   ├── best_model.pt
+│   │   ├── ckpt_epoch100.pt
+│   │   ├── ckpt_epoch125.pt
+│   │   ├── ckpt_epoch150.pt
+│   │   ├── ckpt_epoch175.pt
+│   │   ├── ckpt_epoch200.pt
+│   │   ├── ckpt_epoch225.pt
+│   │   ├── ckpt_epoch25.pt
+│   │   ├── ckpt_epoch250.pt
+│   │   ├── ckpt_epoch50.pt
 │   │   └── ...
-│   └── ...
-├── tests/
-│   ├── test_main.py
-│   └── test_utils.py
-├── README.md
-├── requirements.txt
-└── setup.py
+│   ├── debug/
+│   │   ├── CBSD68/
+│   │   │   ├── blur_1.5/
+│   │   │   │   ├── 0000_clean.png
+│   │   │   │   ├── 0000_degraded.png
+│   │   │   │   ├── 0000_restored.png
+│   │   │   │   ├── 0001_clean.png
+│   │   │   │   ├── 0001_degraded.png
+│   │   │   │   ├── 0001_restored.png
+│   │   │   │   ├── 0002_clean.png
+│   │   │   │   ├── 0002_degraded.png
+│   │   │   │   ├── 0002_restored.png
+│   │   │   │   ├── 0003_clean.png
+│   │   │   │   └── ...
+│   │   │   ├── jpeg_20/
+│   │   │   │   ├── 0000_clean.png
+│   │   │   │   ├── 0000_degraded.png
+│   │   │   │   ├── 0000_restored.png
+│   │   │   │   ├── 0001_clean.png
+│   │   │   │   ├── 0001_degraded.png
+│   │   │   │   ├── 0001_restored.png
+│   │   │   │   ├── 0002_clean.png
+│   │   │   │   ├── 0002_degraded.png
+│   │   │   │   ├── 0002_restored.png
+│   │   │   │   ├── 0003_clean.png
+│   │   │   │   └── ...
+│   │   │   ├── jpeg_40/
+│   │   │   │   ├── 0000_clean.png
+│   │   │   │   ├── 0000_degraded.png
+│   │   │   │   ├── 0000_restored.png
+│   │   │   │   ├── 0001_clean.png
+│   │   │   │   ├── 0001_degraded.png
+│   │   │   │   ├── 0001_restored.png
+│   │   │   │   ├── 0002_clean.png
+│   │   │   │   ├── 0002_degraded.png
+│   │   │   │   ├── 0002_restored.png
+│   │   │   │   ├── 0003_clean.png
+│   │   │   │   └── ...
+│   │   │   ├── noise_15/
+│   │   │   │   ├── 0000_clean.png
+│   │   │   │   ├── 0000_degraded.png
+│   │   │   │   ├── 0000_restored.png
+│   │   │   │   ├── 0001_clean.png
+│   │   │   │   ├── 0001_degraded.png
+│   │   │   │   ├── 0001_restored.png
+│   │   │   │   ├── 0002_clean.png
+│   │   │   │   ├── 0002_degraded.png
+│   │   │   │   ├── 0002_restored.png
+│   │   │   │   ├── 0003_clean.png
+│   │   │   │   └── ...
+│   │   │   └── noise_25/
+│   │   │       ├── 0000_clean.png
+│   │   │       ├── 0000_degraded.png
+│   │   │       ├── 0000_restored.png
+│   │   │       ├── 0001_clean.png
+│   │   │       ├── 0001_degraded.png
+│   │   │       ├── 0001_restored.png
+│   │   │       ├── 0002_clean.png
+│   │   │       ├── 0002_degraded.png
+│   │   │       ├── 0002_restored.png
+│   │   │       ├── 0003_clean.png
+│   │   │       └── ...
+│   │   └── Kodak24/
+│   │       ├── blur_1.5/
+│   │       │   ├── kodim01_clean.png
+│   │       │   ├── kodim01_degraded.png
+│   │       │   ├── kodim01_restored.png
+│   │       │   ├── kodim02_clean.png
+│   │       │   ├── kodim02_degraded.png
+│   │       │   ├── kodim02_restored.png
+│   │       │   ├── kodim03_clean.png
+│   │       │   ├── kodim03_degraded.png
+│   │       │   ├── kodim03_restored.png
+│   │       │   ├── kodim04_clean.png
+│   │       │   └── ...
+│   │       ├── jpeg_20/
+│   │       │   ├── kodim01_clean.png
+│   │       │   ├── kodim01_degraded.png
+│   │       │   ├── kodim01_restored.png
+│   │       │   ├── kodim02_clean.png
+│   │       │   ├── kodim02_degraded.png
+│   │       │   ├── kodim02_restored.png
+│   │       │   ├── kodim03_clean.png
+│   │       │   ├── kodim03_degraded.png
+│   │       │   ├── kodim03_restored.png
+│   │       │   ├── kodim04_clean.png
+│   │       │   └── ...
+│   │       ├── jpeg_40/
+│   │       │   ├── kodim01_clean.png
+│   │       │   ├── kodim01_degraded.png
+│   │       │   ├── kodim01_restored.png
+│   │       │   ├── kodim02_clean.png
+│   │       │   ├── kodim02_degraded.png
+│   │       │   ├── kodim02_restored.png
+│   │       │   ├── kodim03_clean.png
+│   │       │   ├── kodim03_degraded.png
+│   │       │   ├── kodim03_restored.png
+│   │       │   ├── kodim04_clean.png
+│   │       │   └── ...
+│   │       ├── noise_15/
+│   │       │   ├── kodim01_clean.png
+│   │       │   ├── kodim01_degraded.png
+│   │       │   ├── kodim01_restored.png
+│   │       │   ├── kodim02_clean.png
+│   │       │   ├── kodim02_degraded.png
+│   │       │   ├── kodim02_restored.png
+│   │       │   ├── kodim03_clean.png
+│   │       │   ├── kodim03_degraded.png
+│   │       │   ├── kodim03_restored.png
+│   │       │   ├── kodim04_clean.png
+│   │       │   └── ...
+│   │       └── noise_25/
+│   │           ├── kodim01_clean.png
+│   │           ├── kodim01_degraded.png
+│   │           ├── kodim01_restored.png
+│   │           ├── kodim02_clean.png
+│   │           ├── kodim02_degraded.png
+│   │           ├── kodim02_restored.png
+│   │           ├── kodim03_clean.png
+│   │           ├── kodim03_degraded.png
+│   │           ├── kodim03_restored.png
+│   │           ├── kodim04_clean.png
+│   │           └── ...
+│   └── embed_analysis/
+│       └── tsne.png
+├── training/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-310.pyc
+│   │   ├── train.cpython-310.pyc
+│   │   └── validate.cpython-310.pyc
+│   ├── __init__.py
+│   ├── train.py
+│   └── validate.py
+├── utils/
+│   ├── __pycache__/
+│   │   ├── __init__.cpython-310.pyc
+│   │   ├── ema.cpython-310.pyc
+│   │   ├── logger.cpython-310.pyc
+│   │   ├── sampling.cpython-310.pyc
+│   │   └── schedule.cpython-310.pyc
+│   ├── __init__.py
+│   ├── ema.py
+│   ├── logger.py
+│   ├── sampling.py
+│   └── schedule.py
+├── {configs,data,models,training,evaluation,utils,logs,results/
+│   └── checkpoints}/
+├── benchmark.py
+└── main.py
+└── requirements.txt
 ```
 
 ## ⚙️ Configuration
